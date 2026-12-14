@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лист Діду Морозу ❄️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+            font-family: 'Montserrat', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            padding: 20px;
+            color: #fff;
+        }
+
+        #snow-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 550px;
+            perspective: 1000px;
+        }
+
+        .letter-card {
+            background: #fdfbf7;
+            color: #2c2c2c;
+            border-radius: 16px;
+            padding: 35px 30px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 25px rgba(255, 215, 0, 0.2);
+            border: 2px solid #e6d5b8;
+            transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.8s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Декоративна святкова рамка зверху */
+        .letter-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 8px;
+            background: repeating-linear-gradient(
+                45deg,
+                #c0392b,
+                #c0392b 15px,
+                #fdfbf7 15px,
+                #fdfbf7 30px,
+                #27ae60 30px,
+                #27ae60 45px,
+                #fdfbf7 45px,
+                #fdfbf7 60px
+            );
+        }
+
+        .letter-card.sent-animation {
+            transform: scale(0.3) translateY(-100vh) rotate(15deg);
+            opacity: 0;
+        }
+
+        h1 {
+            font-family: 'Caveat', cursive;
+            font-size: 2.8rem;
+            color: #c0392b;
+            text-align: center;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 220px;
+            background: repeating-linear-gradient(
+                transparent,
+                transparent 31px,
+                #e0d6c3 32px
+            );
+            border: none;
+            outline: none;
+            resize: none;
+            font-family: 'Caveat', cursive;
+            font-size: 1.6rem;
+            line-height: 32px;
+            color: #1a252f;
+            padding: 0 10px;
+            margin-bottom: 25px;
+        }
+
+        textarea::placeholder {
+            color: #a39887;
+        }
+
+        .btn-send {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #c0392b 0%, #96281b 100%);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(192, 57, 43, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-send:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(192, 57, 43, 0.6);
+        }
+
+        .btn-send:active {
+            transform: translateY(1px);
+        }
+
+        .btn-send:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Екран успішної відправки */
+        .success-screen {
+            display: none;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 40px 30px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: popIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .success-screen h2 {
+            font-family: 'Caveat', cursive;
+            font-size: 3rem;
+            color: #f1c40f;
+            margin-bottom: 15px;
+        }
+
+        .success-screen p {
+            font-size: 1.05rem;
+            line-height: 1.6;
+            color: #ecf0f1;
+        }
+
+        .magic-icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+            display: inline-block;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="snow-canvas"></canvas>
+
+<div class="container">
+    <div class="letter-card" id="letter-card">
+        <h1>Лист Діду Морозу 🎄</h1>
+        <p class="subtitle">Напиши сюди всі свої найзаповітніші бажання на Новий рік...</p>
+        
+        <textarea id="wish-text" placeholder="Любий Дідусю Морозе, цього року я була дуже хорошою дівчинкою і мрію про..."></textarea>
+        
+        <button class="btn-send" id="send-btn" onclick="sendLetter()">
+            <span>Відправити на Північний полюс</span> ✨
+        </button>
+    </div>
+
+    <div class="success-screen" id="success-screen">
+        <div class="magic-icon">🛷🦌✨</div>
+        <h2>Лист уже в дорозі!</h2>
+        <p>Північні олені вже мчать доставляти твоє послання прямо до рук Діда Мороза. Обов'язково вір у дива — вони здійснюються!</p>
+    </div>
+</div>
+
+<!-- Підключаємо бібліотеку для святкового конфетті -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<script>
+    // ================= НАЛАШТУВАННЯ =================
+    const BOT_TOKEN = '9097480303:AAFmddjQIl3o6a3y4_2Fjpbn350GPGWSDpY'; // Встав токен від @BotFather
+    const CHAT_ID = '1269992129';     // Встав свій ID від @userinfobot
+    // ================================================
+
+    async function sendLetter() {
+        const textArea = document.getElementById('wish-text');
+        const btn = document.getElementById('send-btn');
+        const card = document.getElementById('letter-card');
+        const successScreen = document.getElementById('success-screen');
+        const message = textArea.value.trim();
+
+        if (!message) {
+            textArea.style.boxShadow = '0 0 10px rgba(192, 57, 43, 0.5)';
+            setTimeout(() => textArea.style.boxShadow = 'none', 1000);
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = 'Пакуємо в конверт... ✉️';
+
+        const fullText = `🎅 <b>Новий лист Діду Морозу!</b>\n\n💌 <i>Текст листа:</i>\n${escapeHtml(message)}`;
+
+        try {
+            const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    chat_id: CHAT_ID,
+                    text: fullText,
+                    parse_mode: 'HTML'
+                })
+            });
+
+            if (response.ok) {
+                // Анімація відльоту листа
+                card.classList.add('sent-animation');
+                
+                setTimeout(() => {
+                    card.style.display = 'none';
+                    successScreen.style.display = 'block';
+                    launchConfetti();
+                }, 750);
+            } else {
+                alert('Ой! Щось пішло не так з поштою Північного полюса. Перевір інтернет або налаштування бота.');
+                btn.disabled = false;
+                btn.innerHTML = '<span>Відправити на Північний полюс</span> ✨';
+            }
+        } catch (error) {
+            alert('Помилка з’єднання. Спробуй ще раз!');
+            btn.disabled = false;
+            btn.innerHTML = '<span>Відправити на Північний полюс</span> ✨';
+        }
+    }
+
+    function escapeHtml(text) {
+        return text
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+    }
+
+    // Салют із конфетті
+    function launchConfetti() {
+        confetti({
+            particleCount: 100,
+            spread: 70,
+            origin: { y: 0.6 },
+            colors: ['#c0392b', '#27ae60', '#f1c40f', '#ffffff']
+        });
+    }
+
+    // Анімація снігопаду на Canvas
+    const canvas = document.getElementById('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+
+    window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+    });
+
+    const snowflakes = Array.from({ length: 120 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 3.5 + 1,
+        d: Math.random() * 1 + 0.5,
+        swing: Math.random() * 2 * Math.PI
+    }));
+
+    function drawSnow() {
+        ctx.clearRect(0, 0, width, height);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+        ctx.beginPath();
+        for (let f of snowflakes) {
+            ctx.moveTo(f.x, f.y);
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2, true);
+        }
+        ctx.fill();
+        updateSnow();
+        requestAnimationFrame(drawSnow);
+    }
+
+    function updateSnow() {
+        for (let f of snowflakes) {
+            f.y += f.d;
+            f.swing += 0.01;
+            f.x += Math.sin(f.swing) * 0.5;
+
+            if (f.y > height) {
+                f.y = -5;
+                f.x = Math.random() * width;
+            }
+        }
+    }
+
+    drawSnow();
+</script>
+</body>
+</html>
